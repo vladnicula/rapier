@@ -269,7 +269,9 @@ impl BroadPhaseBvh {
         // The optimizer is quality-only: defer it (plus its flag-preserving refit) to overlap the narrow
         // phase and solver; inline only when a full refit is needed anyway. Insertions need
         // NO full refit (`Bvh` maintains ancestor AABBs/counts; `refit_partial` resolves their flags — vital for huge mostly-static scenes); removals do (flag raw-merge into ancestors + orphaned wide nodes).
-        let must_full_refit = first_pass || !removed_colliders.is_empty() || forced_reinsertion;
+        // Changed from the 0.36.1 release, where a removal or a forced re-insertion also set this. `Bvh::remove`
+        // already recomputes every ancestor of the removed leaf, so `refit_partial` is enough after both.
+        let must_full_refit = first_pass;
         let defer_optimize = run_optimizer && !must_full_refit;
 
         if run_optimizer {
